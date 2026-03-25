@@ -72,9 +72,9 @@ where M defaults to 10 and seed defaults to 42.
 
 The Rust compiler can handle surprisingly large match statements:
 
-- **Up to ~100 arms**: Fast enough, compiles in about a second
+- **Up to ~1,000 arms**: Fast enough, compiles in about a second
 - **30,000 arms**: Takes about a minute to compile
-- **Beyond 30,000 arms**: RAM becomes a limiting factor —
+- **Beyond 30,000 arms**: RAM becomes a limiting factor; compute isn't pretty either
 
 ### Benchmark Data
 
