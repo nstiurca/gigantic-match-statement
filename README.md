@@ -65,3 +65,41 @@ So the input to the program will be
    generate-match-statement <N> [<M> [<seed>]]
 
 where M defaults to 10 and seed defaults to 42.
+
+## Results
+
+### Summary
+
+The Rust compiler can handle surprisingly large match statements:
+
+- **Up to ~100 arms**: Fast enough, compiles in about a second
+- **30,000 arms**: Takes about a minute to compile
+- **Beyond 30,000 arms**: RAM becomes a limiting factor —
+
+### Benchmark Data
+
+| N (arms)  | M (memory) | Generate (s) | Compile (s) | Run (s) |
+|-----------|------------|--------------|-------------|---------|
+| 10        | 1000       | 0.05         |     0.08    | 0.006   |
+| 30        | 1000       | 0.05         |     0.11    | 0.003   |
+| 100       | 1000       | 0.05         |     0.15    | 0.004   |
+| 300       | 1000       | 0.06         |     0.28    | 0.004   |
+| 1,000     | 1000       | 0.07         |     0.90    | 0.004   |
+| 3,000     | 1000       | 0.12         |     3.14    | 0.005   |
+| 10,000    | 1000       | 0.28         |    13.07    | 0.005   |
+| 30,000    | 1000       | 0.75         |    60.69    | 0.008   |
+| 100,000   | 1000       | 2.41         | 1,560       | 0.168   |
+
+*Raw data available in [`results.csv`](results.csv)*
+
+### Observations
+
+- Code generation and runtime are just fine for this exercise
+    - generation is linear with number of arms once the number of arms is non-trivial
+    - runtime is essentially constant since we capped to 1000 iterations
+- Compile time scales slowly with the number of arms up to a few thousand arms
+- It blows up to about a minute with 30,000 arms
+- Memory usage is the primary bottleneck beyond that point
+    - compilation consumed ~94 GB peak RAM and triggered 4.2+ million page faults on a system with 54 GB total system RAM available
+- Eventually memory pressure decreased (resident usage dropped to ~7.5 GB; new page faults stopped), but the compiler kept chugging for a while
+- 100,000 arms took 26 minutes to compile. Unclear how much was due to swap thrashing vs just a loooooot of computation
